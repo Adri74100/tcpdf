@@ -19640,7 +19640,10 @@ class TCPDF {
 				$hb = ($cn * $pre_h);
 			}
 			if ($maxbottomliney > $this->PageBreakTrigger) {
-				$hbz = $this->getCellHeight($this->FontSize);
+				// Preserve the actual vertical spacing when HTML content
+				// extends beyond the page boundary. Using the default cell
+				// height here can cause consecutive paragraphs to overlap.
+				$hbz = max(0, $maxbottomliney - $this->y);
 			} elseif ($this->y < $maxbottomliney) {
 				$hbz = ($maxbottomliney - $this->y);
 			}
