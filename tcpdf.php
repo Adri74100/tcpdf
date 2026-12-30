@@ -7234,8 +7234,9 @@ class TCPDF {
 				return false;
 			}
 			if ($ismask) {
-				// force grayscale
+				// A soft mask must use DeviceGray, even if it inherited the image ICC profile.
 				$info['cs'] = 'DeviceGray';
+				unset($info['icc']);
 			}
 			if ($imgmask !== false) {
 				$info['masked'] = $imgmask;
@@ -9249,8 +9250,9 @@ class TCPDF {
 			$out .= ' /Subtype /Image';
 			$out .= ' /Width '.$info['w'];
 			$out .= ' /Height '.$info['h'];
-			if (array_key_exists('masked', $info)) {
-				$out .= ' /SMask '.($this->n - 1).' 0 R';
+			if (isset($info['masked'], $this->xobjects['I'.$info['masked']]['n'])) {
+				// Other objects may have been written since the mask.
+				$out .= ' /SMask '.$this->xobjects['I'.$info['masked']]['n'].' 0 R';
 			}
 			// set color space
 			$icc = false;
